@@ -565,7 +565,7 @@
      A · 🧬 1분 초간단 MBTI & 팩폭 카드
      ================================================================= */
   var mbtiMachine = {
-    id: 'mbti', emoji: '\uD83E\uD9EC', name: 'MBTI 검사', accent: '#7B5CFF', accent2: '#B9A6FF',
+    id: 'mbti', emoji: '\uD83E\uDFEC', name: 'MBTI 검사', accent: '#7B5CFF', accent2: '#B9A6FF',
     desc: '8문항으로 16유형 · 겉과 속 팩폭',
     render: function (root) {
       var st = { result: null };
