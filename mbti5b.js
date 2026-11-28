@@ -537,12 +537,24 @@
   }
 
   function rankRows(list) {
-    return list.map(function (r, i) {
-      return '<div class="bar-row"><span class="lb" style="width:22px">' + (i + 1) + '</span>' +
-        '<span class="tr"><i style="width:' + r.pct + '%;background:' + (i === 0 ? '#6C4CF1' : '#C9C3E8') + '"></i></span>' +
-        '<span class="vl" style="width:76px;text-align:right">' + r.type.emoji + ' ' + r.pct + '%</span></div>' +
+    var total = 0, i;
+    for (i = 0; i < list.length; i++) total += list[i].score || 0;
+    if (!total) total = 1;
+    return list.map(function (r, j) {
+      var share = Math.round((r.score || 0) / total * 100);
+      return '<div class="bar-row"><span class="lb" style="width:22px">' + (j + 1) + '</span>' +
+        '<span class="tr"><i style="width:' + Math.min(100, share * 2) + '%;background:' + (j === 0 ? '#6C4CF1' : '#C9C3E8') + '"></i></span>' +
+        '<span class="vl" style="width:78px;text-align:right">' + r.type.emoji + ' ' + share + '%</span></div>' +
         '<div style="font-size:10.5px;color:#9C9AA8;font-weight:800;margin:2px 0 0 31px">' + esc(r.type.name) + '</div>';
     }).join('');
+  }
+
+  /* 상위 유형의 비중(%) — 등급 배지에 사용 */
+  function topShare(list) {
+    var total = 0, i;
+    for (i = 0; i < list.length; i++) total += list[i].score || 0;
+    if (!total) return 0;
+    return Math.round((list[0].score || 0) / total * 100);
   }
 
   function restart(label, id) {
@@ -558,12 +570,12 @@
     render: function (root) {
       var st = { result: null };
       root.innerHTML = ui().head(mbtiMachine) +
-        '<section class="panel"><h3>1분이면 끝나는 MBTI</h3>' +
+        '<div id="mb-intro"><section class="panel"><h3>1분이면 끝나는 MBTI</h3>' +
         '<p class="psub">E/I · S/N · T/F · J/P 각 2문항, 총 8문항입니다. 정답은 없어요. 끌리는 쪽을 누르세요.</p>' +
         '<div class="tag-row"><span>8문항</span><span>약 1분</span><span>겉모습 vs 속마음</span><span>팩폭 포함</span></div>' +
         '<div class="actions"><button class="btn btn-primary" type="button" id="mb-start" style="background:' + mbtiMachine.accent + '">🧬 검사 시작</button></div>' +
         '<p class="foot" style="text-align:left;margin-top:10px">정식 MBTI 진단이 아니라 재미로 보는 8문항 검사입니다. 결과는 저장되지 않아요.</p>' +
-        '</section><div id="mb-body"></div>';
+        '</section></div><div id="mb-body"></div>';
 
       $('#mb-start', root).addEventListener('click', function () {
         var data = {
@@ -582,11 +594,13 @@
           return axisRow(ax);
         }).join('');
 
+        var intro = $('#mb-intro', root);
+        if (intro) intro.style.display = 'none';
         var out = $('#mb-body', root);
         out.innerHTML = '<section class="panel">' +
           '<div class="res-hero"><div class="em">' + t.emoji + '</div>' +
           '<div class="nm">' + esc(res.code) + ' · ' + esc(t.nick) + '</div>' +
-          '<div class="tg">“' + esc(t.tag) + '”</div>' +
+          '<div class="tg">' + esc(t.tag) + '</div>' +
           '<div class="code">유형 선명도 ' + res.strength + '%</div></div>' +
           '<div class="blk"><h4>네 글자 밸런스</h4>' + axesHtml + '</div>' +
           '<div class="blk"><h4>겉모습</h4><p>' + esc(t.outer) + '</p></div>' +
@@ -610,7 +624,7 @@
             return ui().cardBase(mbtiMachine, {
               emoji: t.emoji,
               title: res.code + ' · ' + t.nick,
-              subtitle: '“' + t.tag + '”',
+              subtitle: t.tag,
               badge: '선명도 ' + res.strength + '%',
               filename: 'kimkama-mbti.png',
               blocks: [
@@ -730,11 +744,11 @@
     desc: '모임·술자리에서 내 자리는?',
     render: function (root) {
       root.innerHTML = ui().head(partyMachine) +
-        '<section class="panel"><h3>모임에서 나는 어떤 사람?</h3>' +
+        '<div id="pt-intro"><section class="panel"><h3>모임에서 나는 어떤 사람?</h3>' +
         '<p class="psub">질문 6개, 1분이면 끝. 총무형부터 잠수형까지 9가지 포지션으로 알려 드립니다.</p>' +
         '<div class="tag-row"><span>6문항</span><span>9가지 포지션</span><span>단톡방 팩폭</span></div>' +
         '<div class="actions"><button class="btn btn-primary" type="button" id="pt-start" style="background:' + partyMachine.accent + '">🍻 테스트 시작</button></div>' +
-        '</section><div id="pt-body"></div>';
+        '</section></div><div id="pt-body"></div>';
 
       $('#pt-start', root).addEventListener('click', function () {
         var data = {
@@ -748,11 +762,13 @@
       function show(answers) {
         var res = PC.computeResult(answers);
         var t = res.type;
+        var intro = $('#pt-intro', root);
+        if (intro) intro.style.display = 'none';
         var out = $('#pt-body', root);
         out.innerHTML = '<section class="panel">' +
           '<div class="res-hero"><div class="em">' + t.emoji + '</div>' +
           '<div class="nm">' + esc(t.name) + '</div>' +
-          '<div class="tg">“' + esc(t.tag) + '”</div></div>' +
+          '<div class="tg">' + esc(t.tag) + '</div></div>' +
           '<div class="blk"><h4>내 포지션 지수</h4>' + rankRows(res.top3) + '</div>' +
           '<div class="blk"><h4>이런 사람이에요</h4><p>' + esc(t.desc) + '</p></div>' +
           '<div class="blk"><h4>💬 단톡방 팩폭</h4><p>' + esc(t.chat) + '</p></div>' +
@@ -774,8 +790,8 @@
             return ui().cardBase(partyMachine, {
               emoji: t.emoji,
               title: t.name,
-              subtitle: '“' + t.tag + '”',
-              badge: '포지션 ' + res.pct + '%',
+              subtitle: t.tag,
+              badge: '적합도 ' + topShare(res.ranked) + '%',
               filename: 'kimkama-party.png',
               blocks: [
                 { type: 'hero', label: '내 포지션', value: t.name, sub: t.meme },
@@ -800,11 +816,11 @@
     desc: '내 지갑 타입과 충동구매 지수',
     render: function (root) {
       root.innerHTML = ui().head(moneyMachine) +
-        '<section class="panel"><h3>내 지갑은 어떤 타입?</h3>' +
+        '<div id="mn-intro"><section class="panel"><h3>내 지갑은 어떤 타입?</h3>' +
         '<p class="psub">질문 6개로 지갑 타입 8종과 충동구매 지수를 뽑습니다. 금액은 절대 묻지 않아요.</p>' +
         '<div class="tag-row"><span>6문항</span><span>지갑 8종</span><span>충동구매 지수</span><span>한 줄 처방전</span></div>' +
         '<div class="actions"><button class="btn btn-primary" type="button" id="mn-start" style="background:' + moneyMachine.accent + '">💸 테스트 시작</button></div>' +
-        '</section><div id="mn-body"></div>';
+        '</section></div><div id="mn-body"></div>';
 
       $('#mn-start', root).addEventListener('click', function () {
         var data = {
@@ -818,11 +834,13 @@
       function show(answers) {
         var res = MO.computeResult(answers);
         var t = res.type;
+        var intro = $('#mn-intro', root);
+        if (intro) intro.style.display = 'none';
         var out = $('#mn-body', root);
         out.innerHTML = '<section class="panel">' +
           '<div class="res-hero"><div class="em">' + t.emoji + '</div>' +
           '<div class="nm">' + esc(t.name) + '</div>' +
-          '<div class="tg">“' + esc(t.tag) + '”</div>' +
+          '<div class="tg">' + esc(t.tag) + '</div>' +
           '<div class="code">' + esc(res.level) + '</div></div>' +
           ui().scoreRing(res.impulse, '충동구매 지수', moneyMachine.accent) +
           '<div class="blk"><h4>소비 축</h4>' + res.axes.map(function (a) {
@@ -850,7 +868,7 @@
             return ui().cardBase(moneyMachine, {
               emoji: t.emoji,
               title: t.name,
-              subtitle: '“' + t.tag + '”',
+              subtitle: t.tag,
               badge: '충동 ' + res.impulse + '%',
               filename: 'kimkama-money.png',
               blocks: [
@@ -881,13 +899,13 @@
         return '<option value="' + c + '">' + c + '</option>';
       }).join('');
       root.innerHTML = ui().head(darkMachine) +
-        '<section class="panel"><h3>평소 가면과 흑화 본성</h3>' +
+        '<div id="dk-intro"><section class="panel"><h3>평소 가면과 흑화 본성</h3>' +
         '<p class="psub">스트레스가 한계까지 쌓였을 때 튀어나오는 본성을 봅니다. MBTI는 몰라도 됩니다.</p>' +
         '<div class="field"><label for="dk-mbti">내 MBTI <span class="hint">(선택 · 넣으면 가면이 더 정확해져요)</span></label>' +
         '<select id="dk-mbti">' + mbtiOpts + '</select></div>' +
         '<div class="actions"><button class="btn btn-primary" type="button" id="dk-start" style="background:' + darkMachine.accent + '">😈 테스트 시작</button></div>' +
         '<p class="foot" style="text-align:left;margin-top:10px">재미로 보는 콘텐츠입니다. 힘든 마음이 오래 이어지면 전문 상담을 권해요.</p>' +
-        '</section><div id="dk-body"></div>';
+        '</section></div><div id="dk-body"></div>';
 
       $('#dk-start', root).addEventListener('click', function () {
         var mbti = $('#dk-mbti', root).value;
@@ -902,11 +920,13 @@
       function show(answers, mbti) {
         var res = DK.computeResult(answers, mbti);
         var t = res.type;
+        var intro = $('#dk-intro', root);
+        if (intro) intro.style.display = 'none';
         var out = $('#dk-body', root);
         out.innerHTML = '<section class="panel">' +
           '<div class="res-hero"><div class="em">' + t.emoji + '</div>' +
           '<div class="nm">' + esc(t.name) + (res.mbti ? ' · ' + esc(res.mbti) : '') + '</div>' +
-          '<div class="tg">“' + esc(t.tag) + '”</div>' +
+          '<div class="tg">' + esc(t.tag) + '</div>' +
           '<div class="code">' + esc(res.level) + '</div></div>' +
           ui().scoreRing(res.gauge, '흑화 게이지', darkMachine.accent) +
           '<div class="blk"><h4>🎭 평소 가면</h4><p>' +
