@@ -557,6 +557,13 @@
     return Math.round((list[0].score || 0) / total * 100);
   }
 
+  /* 라벨이 3글자여도 줄바꿈되지 않는 축 막대 */
+  function axisBar(label, pct, color) {
+    return '<div class="bar-row"><span class="lb" style="width:52px">' + esc(label) + '</span>' +
+      '<span class="tr"><i style="width:' + K.clamp(pct, 0, 100) + '%;background:' + color + '"></i></span>' +
+      '<span class="vl">' + pct + '</span></div>';
+  }
+
   function restart(label, id) {
     return '<div class="actions"><button class="btn btn-line btn-sm" type="button" id="' + id + '">' + label + '</button></div>';
   }
@@ -844,7 +851,7 @@
           '<div class="code">' + esc(res.level) + '</div></div>' +
           ui().scoreRing(res.impulse, '충동구매 지수', moneyMachine.accent) +
           '<div class="blk"><h4>소비 축</h4>' + res.axes.map(function (a) {
-            return ui().barRow(a.left, a.pct, a.color, a.pct) +
+            return axisBar(a.left, a.pct, a.color) +
               '<div style="font-size:10.5px;color:#9C9AA8;font-weight:700;margin:2px 0 0 43px">' +
               esc(a.left) + ' ' + a.pct + '% · ' + esc(a.right) + ' ' + (100 - a.pct) + '%</div>';
           }).join('') + '</div>' +
