@@ -5,7 +5,7 @@
   'use strict';
 
   var SITE = 'https://kimkamatune.github.io/play/';
-  var HOME_TEXT = '오늘 심심할 때 이거 해봐 🎭\n사주·심리테스트·운세·타로·궁합·밸런스게임·부캐동물상·꿈해몽 8종 무료\n👉 ' + SITE;
+  var HOME_TEXT = '오늘 심심할 때 이거 해봐 🎭\n사주·심리테스트·운세·타로·궁합·밸런스·부캐·꿈해몽·MBTI·MBTI궁합·단톡방·소비·흑화 13종 무료\n👉 ' + SITE;
 
   var K = {
     SITE: SITE,
