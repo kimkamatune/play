@@ -113,7 +113,7 @@
     modalEl = document.createElement('div');
     modalEl.className = 'kp-modal';
     modalEl.innerHTML = '<div class="box"><p class="h"></p><div class="imgwrap"></div>' +
-      '<div class="row"><button type="button" class="dl" style="background:#6C4CF1;color:#fff">파일로 저장</button>' +
+      '<div class="row"><button type="button" class="dl" style="background:#6C4CF1;color:#fff">📤 공유 · 저장</button>' +
       '<button type="button" class="x">닫기</button></div></div>';
     document.body.appendChild(modalEl);
     modalEl.addEventListener('click', function (e) {
@@ -123,12 +123,25 @@
   }
   function closeModal() { if (modalEl) modalEl.classList.remove('on'); }
 
-  function showPreview(url, filename, hint) {
+  function showPreview(url, filename, hint, blob) {
     var m = ensureModal();
-    $('.h', m).textContent = hint || '이미지를 길게 눌러 “사진에 저장”을 누르면 끝. 아래 버튼으로 파일 저장도 됩니다.';
+    $('.h', m).textContent = hint || '이미지를 길게 눌러 “사진에 저장”을 누르면 끝. 아래 버튼으로 카톡·사진첩에 바로 보낼 수도 있어요.';
     $('.imgwrap', m).innerHTML = '<img alt="결과 카드" src="' + esc(url) + '">';
     var dl = $('.dl', m);
     dl.onclick = function () {
+      if (blob && navigator.canShare && window.File) {
+        try {
+          var file = new File([blob], filename, { type: 'image/png' });
+          if (navigator.canShare({ files: [file] })) {
+            navigator.share({ files: [file] }).catch(function () {
+              var a0 = document.createElement('a');
+              a0.href = url; a0.download = filename;
+              document.body.appendChild(a0); a0.click(); document.body.removeChild(a0);
+            });
+            return;
+          }
+        } catch (e) { /* 아래 다운로드 */ }
+      }
       var a = document.createElement('a');
       a.href = url;
       a.download = filename;
@@ -341,21 +354,7 @@
   function exportCard(opts, shareText) {
     drawCard(opts, function (err, res) {
       if (err) { toast('이미지를 만들지 못했어요. 다른 브라우저로 열어 주세요.'); return; }
-      var name = res.filename;
-      var canFile = false;
-      try {
-        if (res.blob && navigator.canShare && window.File) {
-          var file = new File([res.blob], name, { type: 'image/png' });
-          canFile = navigator.canShare({ files: [file] });
-          if (canFile) {
-            navigator.share({ files: [file], text: shareText || opts.title || '' })
-              .then(function () { toast('공유 창을 열었어요.'); })
-              .catch(function () { showPreview(res.url, name); });
-            return;
-          }
-        }
-      } catch (e) { canFile = false; }
-      showPreview(res.url, name);
+      showPreview(res.url, res.filename, null, res.blob);
     });
   }
   K.exportCard = exportCard;
