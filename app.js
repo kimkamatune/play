@@ -254,7 +254,8 @@
               { k: '가장 약한 기운 ' + r.weakest.name, pct: r.weakest.pct, v: r.weakest.pct + '%', color: elemColors[r.weakest.idx] }
             ] },
             { type: 'text', title: '오늘의 키', body: r.today.keyword + ' — ' + r.today.line, maxLines: 3 },
-            { type: 'chips', items: dm.keywords }
+            { type: 'chips', items: dm.keywords },
+            { type: 'quote', body: '주의 · ' + dm.care }
           ]
         });
       }
@@ -341,7 +342,7 @@
             });
           }
         });
-        $('#qz-again', root).addEventListener('click', function () { location.hash = '#quiz'; });
+        $('#qz-again', root).addEventListener('click', function () { K.render(); });
         window.scrollTo(0, 0);
       }
 
@@ -846,12 +847,12 @@
     out.innerHTML = '<section class="panel">' +
       '<div class="res-hero"><div class="em">' + t.emoji + '</div>' +
       '<div class="nm">' + esc(r.input.name ? r.input.name + '님의 부캐' : '내 부캐') + '</div>' +
-      '<div class="tg">' + esc(t.name) + ' · ' + esc(t.code) + '</div>' +
+      '<div class="tg">' + esc(t.name) + ' · ' + esc(r.code) + '</div>' +
       '<div class="code">' + r.mainAnimal.emoji + ' ' + esc(r.mainAnimal.name) + ' ' + r.mainAnimal.pct + '%</div></div>' +
       '<div class="blk"><h4>' + esc(t.tag) + '</h4><p>' + esc(t.desc) + '</p>' +
       '<div class="tagline">' + t.traits.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div></div>' +
       '<div class="blk"><h4>🐾 동물상</h4>' + animals + '</div>' +
-      '<div class="blk"><h4>한 줄 밈</h4><p>“' + esc(t.meme) + '”</p></div>' +
+      '<div class="blk"><h4>한 줄 밈</h4><p>' + esc(t.meme) + '</p></div>' +
       '<div class="blk"><h4>조심할 점</h4><p>' + esc(t.caution) + '</p></div>' +
       '<div class="blk"><h4>찰떡 부캐</h4><p>' + esc(t.match) + '</p></div>' +
       actionsHtml() +
@@ -859,7 +860,7 @@
 
     var shareText = '🐾 내 부캐는 ' + t.emoji + ' ' + t.name + '\n' +
       '동물상은 ' + r.mainAnimal.emoji + ' ' + r.mainAnimal.name + ' (' + r.mainAnimal.pct + '%)\n' +
-      '“' + t.meme + '”\n' +
+      t.meme + '\n' +
       '너는 무슨 동물 나올까? 👉 ' + K.urlOf('#animal');
 
     bindActions(out, {
@@ -879,7 +880,7 @@
             { type: 'score', items: r.animals.map(function (a, i) {
               return { k: a.emoji + ' ' + a.name, pct: a.pct, v: a.pct + '%', color: ['#E08A1E', '#F2A93B', '#F7C46B', '#FBE0B0'][i] || '#E08A1E' };
             }) },
-            { type: 'text', title: '한 줄 밈', body: '“' + t.meme + '”', maxLines: 3 },
+            { type: 'text', title: '한 줄 밈', body: t.meme, maxLines: 3 },
             { type: 'chips', items: t.traits }
           ]
         });
@@ -920,7 +921,7 @@
 
       $('#dm-run', root).addEventListener('click', function () {
         var text = ta.value.trim();
-        if (text.length < 2) { K.toast('꿈 내용을 한 줄만 적어 주세요.'); ta.focus(); return; }
+        if (!text.length) { K.toast('꿈 내용을 한 줄만 적어 주세요.'); ta.focus(); return; }
         paintDream(root, MC.buildDream({ text: text }));
       });
     }
