@@ -65,6 +65,12 @@
     });
   }
 
+  /* app2(신규 5종)가 쓰는 공통 조각 */
+  K.ui = {
+    head: head, cardBase: cardBase, actionsHtml: actionsHtml, bindActions: bindActions,
+    scoreRing: scoreRing, barRow: barRow, startFlow: startFlow
+  };
+
   function scoreRing(pct, label, color) {
     return '<div class="score-ring" style="--p:' + K.clamp(pct, 0, 100) + '%;--c:' + (color || '#6C4CF1') + '">' +
       '<div class="in"><b>' + pct + '%</b><span>' + esc(label) + '</span></div></div>';
@@ -980,7 +986,8 @@
   /* =================================================================
      홈
      ================================================================= */
-  var MACHINES = [sajuMachine, quizMachine, dailyMachine, tarotMachine, chemiMachine, balanceMachine, animalMachine, dreamMachine];
+  var MACHINES = [sajuMachine, quizMachine, dailyMachine, tarotMachine, chemiMachine, balanceMachine, animalMachine, dreamMachine]
+    .concat(window.KP_EXTRA || []);
 
   function renderHome(app) {
     var cards = MACHINES.map(function (m) {
@@ -993,9 +1000,9 @@
     }).join('');
 
     app.innerHTML = '<section class="hero">' +
-      '<h1>오늘 심심할 때,<br><em>8종 놀이터</em>에서 한 판</h1>' +
-      '<p>사주부터 꿈해몽까지. 결과는 <b>이미지로 저장</b>하고 <b>링크로 친구에게</b> 바로 보내세요. 설치·로그인 없이 무료입니다.</p>' +
-      '<div class="meta-row"><span>8종 무료</span><span>결과 카드 PNG</span><span>친구랑 비교</span><span>입력값 저장 안 함</span></div>' +
+      '<h1>오늘 심심할 때,<br><em>13종 놀이터</em>에서 한 판</h1>' +
+      '<p>사주부터 MBTI·흑화 본성까지. 결과는 <b>이미지로 저장</b>하고 <b>링크로 친구에게</b> 바로 보내세요. 설치·로그인 없이 무료입니다.</p>' +
+      '<div class="meta-row"><span>13종 무료</span><span>결과 카드 PNG</span><span>친구랑 비교</span><span>입력값 저장 안 함</span></div>' +
       '</section>' +
       '<div class="grid">' + cards + '</div>' +
       '<div class="actions" style="margin-top:14px">' +
